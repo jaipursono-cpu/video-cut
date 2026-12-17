@@ -12,9 +12,9 @@ jobs:
         shell: bash
         run: |
           pip install -r requirements.txt pyinstaller
-          curl -fL -o ff.zip https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip
+          curl -fL --retry 5 --retry-delay 5 -o ff.zip https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip
           unzip -q -j ff.zip "*/bin/ffmpeg.exe" "*/bin/ffprobe.exe" -d bin
-          mkdir hooks
+          mkdir -p hooks
           echo 'module_collection_mode = {"gradio": "py", "gradio_client": "py"}' > hooks/hook-gradio.py
           extra=""
           for m in gradio gradio_client safehttpx groovy faster_whisper ctranslate2 onnxruntime; do
