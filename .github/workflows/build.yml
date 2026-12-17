@@ -1,0 +1,28 @@
+name: Build EXE
+on: [workflow_dispatch]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build single exe
+        shell: bash
+        run: |
+          pip install -r requirements.txt pyinstaller
+          curl -fL -o ff.zip https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip
+          unzip -q -j ff.zip "*/bin/ffmpeg.exe" "*/bin/ffprobe.exe" -d bin
+          mkdir hooks
+          echo 'module_collection_mode = {"gradio": "py", "gradio_client": "py"}' > hooks/hook-gradio.py
+          extra=""
+          for m in gradio gradio_client safehttpx groovy faster_whisper ctranslate2 onnxruntime; do
+            extra="$extra --collect-all $m"
+          done
+          pyinstaller --noconfirm --onefile --name VerticalVideo --additional-hooks-dir hooks \
+            --add-binary "bin/ffmpeg.exe;." --add-binary "bin/ffprobe.exe;." $extra app.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VerticalVideo
+          path: dist/VerticalVideo.exe
