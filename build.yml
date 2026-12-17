@@ -12,9 +12,10 @@ jobs:
         shell: bash
         run: |
           pip install -r requirements.txt pyinstaller
-          curl -fL --retry 5 --retry-delay 5 -o ff.zip https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip
-          unzip -q -j ff.zip "*/bin/ffmpeg.exe" "*/bin/ffprobe.exe" -d bin
-          mkdir -p hooks
+          choco install ffmpeg -y --no-progress
+          mkdir -p bin hooks
+          cp "$(find /c/ProgramData/chocolatey/lib/ffmpeg -name 'ffmpeg.exe' | head -n 1)" bin/ffmpeg.exe
+          cp "$(find /c/ProgramData/chocolatey/lib/ffmpeg -name 'ffprobe.exe' | head -n 1)" bin/ffprobe.exe
           echo 'module_collection_mode = {"gradio": "py", "gradio_client": "py"}' > hooks/hook-gradio.py
           extra=""
           for m in gradio gradio_client safehttpx groovy faster_whisper ctranslate2 onnxruntime; do
