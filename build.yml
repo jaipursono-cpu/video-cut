@@ -4,15 +4,15 @@ jobs:
   build:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - name: Build single exe
         shell: bash
         run: |
           pip install -r requirements.txt pyinstaller
-          curl -fL -o ff.zip https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip
+          curl -fL -o ff.zip https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip
           unzip -q -j ff.zip "*/bin/ffmpeg.exe" "*/bin/ffprobe.exe" -d bin
           mkdir hooks
           echo 'module_collection_mode = {"gradio": "py", "gradio_client": "py"}' > hooks/hook-gradio.py
@@ -22,7 +22,7 @@ jobs:
           done
           pyinstaller --noconfirm --onefile --name VerticalVideo --additional-hooks-dir hooks \
             --add-binary "bin/ffmpeg.exe;." --add-binary "bin/ffprobe.exe;." $extra app.py
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: VerticalVideo
           path: dist/VerticalVideo.exe
